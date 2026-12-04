@@ -8,7 +8,7 @@ from app.database import get_db
 from app.models import Chat, Message, PomodoroSession, Resumo, User
 from app.schemas import DashboardOut
 from app.security import get_current_user
-from app.services import gemini
+from app.services import ai
 
 router = APIRouter(prefix="/dashboard", tags=["dashboard"])
 
@@ -36,8 +36,8 @@ def _resumo(db: Session, user: User) -> Resumo | None:
         if sem_novidade or recente:
             return cache
     try:
-        novo = gemini.gerar_resumo([t for _, t in reversed(perguntas)])
-    except gemini.GeminiErro:
+        novo = ai.gerar_resumo([t for _, t in reversed(perguntas)])
+    except ai.IAErro:
         return cache  # IA falhou: mantém o resumo anterior (ou nenhum)
     if cache is None:
         cache = Resumo(user_id=user.id)

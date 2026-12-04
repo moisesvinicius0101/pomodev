@@ -10,7 +10,7 @@ from app.limiter import limiter
 from app.models import Chat, Message, User
 from app.schemas import ChatIn, ChatOut
 from app.security import get_current_user, validar_janela_data
-from app.services import gemini
+from app.services import ai
 
 router = APIRouter(prefix="/chat", tags=["chat"])
 
@@ -37,7 +37,7 @@ def _chat_do_dia(db: Session, user_id: int, dia: date) -> Chat:
         db.add(chat)
         db.commit()
         return chat
-    except IntegrityError:  # duas requisições ao mesmo tempo: a chave única segura
+    except IntegrityError:
         db.rollback()
         return db.scalar(q)
 
@@ -57,8 +57,8 @@ def enviar(request: Request, dados: ChatIn, user: User = Depends(get_current_use
     historico_ctx = [(m.de, m.texto, m.modo) for m in reversed(recentes)]
 
     try:
-        resposta = gemini.responder(historico_ctx, dados.pergunta, dados.modo)
-    except gemini.GeminiErro:
+        resposta = ai.responder(historico_ctx, dados.pergunta, dados.modo)
+    except ai.IAErro:
         # não salva a pergunta sem resposta: a pessoa pode tentar de novo
         raise HTTPException(status_code=503, detail="O mentor está ocupado. Tente novamente em alguns minutos.")
 
