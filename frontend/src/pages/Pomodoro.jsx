@@ -1,7 +1,8 @@
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Play, Pause, RotateCcw } from 'lucide-react'
 import Botao from '../components/Botao'
+import api from '../api'
 
 const MODOS = {
   foco: { nome: 'Foco', min: 25, rotulo: 'Sessão de foco' },
@@ -14,6 +15,7 @@ export default function Pomodoro() {
   const [modo, setModo] = useState('foco')
   const [segundos, setSegundos] = useState(MODOS.foco.min * 60)
   const [rodando, setRodando] = useState(false)
+  const sessaoSalva = useRef(false)
 
   // Contagem baseada no relógio (hora de término), não em "-1 por segundo".
   // No celular o navegador pausa os timers quando a tela apaga ou a aba fica
@@ -27,9 +29,12 @@ export default function Pomodoro() {
       if (restante === 0) {
         setRodando(false)
         navigator.vibrate?.([200, 100, 200])
-        if (modo === 'foco') {
-          // INTEGRAÇÃO: salvar sessão concluída
-          // api.post('/pomodoro', { minutos: MODOS.foco.min, data: new Date().toLocaleDateString('sv-SE') })
+        if (modo === 'foco' && !sessaoSalva.current) {
+          sessaoSalva.current = true
+          const data = new Date()
+          const dataIso = `${data.getFullYear()}-${String(data.getMonth() + 1).padStart(2, '0')}-${String(data.getDate()).padStart(2, '0')}`
+          api.post('/pomodoro', { minutos: MODOS.foco.min, data: dataIso })
+            .catch(() => {})
         }
       }
     }
@@ -54,6 +59,7 @@ export default function Pomodoro() {
   function trocar(m) {
     setModo(m)
     setRodando(false)
+    sessaoSalva.current = false
     setSegundos(MODOS[m].min * 60)
   }
 

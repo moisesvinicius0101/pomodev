@@ -2,24 +2,13 @@
 
 import { useEffect, useState } from 'react'
 import { Clock, CalendarDays, Sparkles, BookOpenCheck } from 'lucide-react'
+import api from '../api'
 
 const fmt = (min) => `${Math.floor(min / 60)}h${String(min % 60).padStart(2, '0')}`
 const brData = (iso) => iso.split('-').reverse().join('/')
 const hojeISO = () => {
   const d = new Date()
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
-}
-const diasAtras = (n) => {
-  const d = new Date(); d.setDate(d.getDate() - n)
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
-}
-
-// INTEGRAÇÃO: lista de dias estudados → [{ data: 'YYYY-MM-DD', minutos: 85 }]
-const DEMO_DIAS = [85, 125, 100, 224, 190, 160, 140, 200].map((m, i) => ({ data: diasAtras(i), minutos: m }))
-// INTEGRAÇÃO: resumo gerado pela IA a partir dos prompts do chat
-const DEMO_RESUMO = {
-  texto: 'Nos últimos dias você perguntou bastante sobre laços de repetição, orientação a objetos e métodos HTTP. Vale revisar a diferença entre PUT e PATCH e praticar exercícios com while.',
-  topicos: ['FOR, WHILE', 'POO', 'PUT, PATCH'],
 }
 
 const POR_PAGINA = 6
@@ -30,9 +19,15 @@ export default function Dashboard() {
   const [verTodos, setVerTodos] = useState(false)
 
   useEffect(() => {
-    // INTEGRAÇÃO: api.get('/dashboard').then(({ data }) => { setDias(data.dias); setResumo(data.resumo) })
-    setDias(DEMO_DIAS)
-    setResumo(DEMO_RESUMO)
+    api.get('/dashboard')
+      .then((data) => {
+        setDias(data.dias)
+        setResumo(data.resumo)
+      })
+      .catch(() => {
+        setDias([])
+        setResumo(null)
+      })
   }, [])
 
   const estudados = dias.filter((d) => d.minutos > 0).sort((a, b) => b.data.localeCompare(a.data))

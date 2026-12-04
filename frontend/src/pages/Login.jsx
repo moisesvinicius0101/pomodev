@@ -5,6 +5,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { Mail, Lock, LogIn, Code2 } from 'lucide-react'
 import Input from '../components/Input'
 import Botao from '../components/Botao'
+import api from '../api'
 
 export default function Login() {
   const navigate = useNavigate()
@@ -18,13 +19,11 @@ export default function Login() {
     setErro('')
     setCarregando(true)
     try {
-      // INTEGRAÇÃO: chame sua API de login aqui e guarde o token
-      // const { data } = await api.post('/auth/login', { email, senha })
-      // localStorage.setItem('token', data.token)
-      localStorage.setItem('token', 'demo') // REMOVER quando integrar
+      const data = await api.post('/auth/login', { email, senha })
+      localStorage.setItem('token', data.token)
       navigate('/chat')
-    } catch {
-      setErro('E-mail ou senha incorretos. Tente de novo.')
+    } catch (error) {
+      setErro(error.message || 'E-mail ou senha incorretos. Tente de novo.')
     } finally {
       setCarregando(false)
     }

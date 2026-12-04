@@ -5,6 +5,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { User, Mail, Lock, UserPlus, Code2 } from 'lucide-react'
 import Input from '../components/Input'
 import Botao from '../components/Botao'
+import api from '../api'
 
 export default function Register() {
   const navigate = useNavigate()
@@ -19,10 +20,10 @@ export default function Register() {
     if (form.senha.length < 6) return setErro('A senha precisa ter pelo menos 6 caracteres.')
     setCarregando(true)
     try {
-      // INTEGRAÇÃO: await api.post('/auth/register', form)
+      await api.post('/auth/register', form)
       navigate('/login')
-    } catch {
-      setErro('Não foi possível criar a conta. Verifique os dados.')
+    } catch (error) {
+      setErro(error.message || 'Não foi possível criar a conta. Verifique os dados.')
     } finally {
       setCarregando(false)
     }

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { Send, Lightbulb, Code, GraduationCap, History, ArrowLeft, CalendarDays } from 'lucide-react'
+import api from '../api'
 
 const MODOS = [
   { id: 'dica', nome: 'Dica', Icone: Lightbulb, desc: 'Uma pista do caminho, sem entregar o código.' },
@@ -11,24 +12,11 @@ const MODOS = [
 
 const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 const hojeISO = () => iso(new Date())
-const diasAtras = (n) => { const d = new Date(); d.setDate(d.getDate() - n); return iso(d) }
 const brData = (s) => s.split('-').reverse().join('/')
 
 const BOAS_VINDAS = {
   de: 'ia',
   texto: 'Oi! Esse é o seu chat de hoje. Eu não entrego o código pronto: escolha Dica, Exemplo ou Sênior e me conta no que você está travado.',
-}
-
-// INTEGRAÇÃO: chats salvos → { 'YYYY-MM-DD': [{ de: 'eu' | 'ia', texto }] }
-const DEMO_CHATS = {
-  [diasAtras(1)]: [
-    { de: 'eu', texto: 'Quando uso while em vez de for?' },
-    { de: 'ia', texto: 'Pense: você sabe quantas vezes vai repetir? Se sim, for costuma servir. Se depende de uma condição mudar, while.' },
-  ],
-  [diasAtras(2)]: [
-    { de: 'eu', texto: 'PUT ou PATCH para atualizar só o nome?' },
-    { de: 'ia', texto: 'Pense no que cada um representa: substituir tudo ou alterar só uma parte.' },
-  ],
 }
 
 export default function Chat() {
@@ -42,8 +30,7 @@ export default function Chat() {
   const fim = useRef(null)
 
   useEffect(() => {
-    // INTEGRAÇÃO: api.get('/chat').then(({ data }) => setChats(data))
-    setChats(DEMO_CHATS)
+    api.get('/chat').then(setChats).catch(() => setChats({}))
   }, [])
 
   const eHoje = dia === hoje
@@ -63,13 +50,10 @@ export default function Chat() {
     setTexto('')
     setDigitando(true)
     try {
-      // INTEGRAÇÃO: o backend salva a mensagem no chat de hoje e responde
-      // const { data } = await api.post('/chat', { pergunta, modo })
-      // add({ de: 'ia', texto: data.resposta })
-      await new Promise((r) => setTimeout(r, 900))
-      add({ de: 'ia', texto: `(resposta de teste no modo "${modo}")` })
-    } catch {
-      add({ de: 'ia', texto: 'Não consegui responder agora. Tente novamente.' })
+      const data = await api.post('/chat', { pergunta, modo })
+      add({ de: 'ia', texto: data.resposta })
+    } catch (error) {
+      add({ de: 'ia', texto: error.message || 'Não consegui responder agora. Tente novamente.' })
     } finally {
       setDigitando(false)
     }
