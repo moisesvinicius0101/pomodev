@@ -4,6 +4,8 @@
   <img src="./frontend/public/img-pomodev.png" alt="Pomodev - mentor de estudos e timer Pomodoro" width="900">
 </p>
 
+Demo: https://pomodev-three.vercel.app
+
 <p align="center">
   Uma aplicação para estudar com mais foco, acompanhar sessões Pomodoro e conversar com um mentor de programação por IA.
 </p>
