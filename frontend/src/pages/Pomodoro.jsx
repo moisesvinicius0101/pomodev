@@ -64,7 +64,7 @@ export default function Pomodoro() {
   }
 
   useEffect(() => {
-    document.title = `${dois(Math.floor(segundos / 60))}:${dois(segundos % 60)} · DevMirror`
+    document.title = `${dois(Math.floor(segundos / 60))}:${dois(segundos % 60)} · Pomodev`
   }, [segundos])
 
   return (

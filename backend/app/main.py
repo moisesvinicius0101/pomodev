@@ -20,7 +20,7 @@ async def lifespan(app: FastAPI):
     yield
 
 
-app = FastAPI(title="DevMirror API", lifespan=lifespan)
+app = FastAPI(title="Pomodev API", lifespan=lifespan)
 app.state.limiter = limiter
 
 app.add_middleware(
