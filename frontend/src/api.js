@@ -33,6 +33,10 @@ async function request(path, { method = 'GET', body, headers = {} } = {}) {
   }
 
   if (!response.ok) {
+    if (response.status === 401 && token) {
+      localStorage.removeItem('token')
+      if (window.location.pathname !== '/login') window.location.replace('/login')
+    }
     const message = typeof data === 'object' && data?.erro
       ? data.erro
       : 'Não foi possível conectar ao servidor.'

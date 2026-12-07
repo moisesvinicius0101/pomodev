@@ -1,51 +1,18 @@
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect } from 'react'
 import { Play, Pause, RotateCcw } from 'lucide-react'
 import Botao from '../components/Botao'
-import api from '../api'
+import { usePomodoro } from '../contexts/PomodoroContext'
 
 const MODOS = {
-  foco: { nome: 'Foco', min: 25, rotulo: 'Sessão de foco' },
-  curta: { nome: 'Pausa curta', min: 5, rotulo: 'Pausa curta' },
-  longa: { nome: 'Pausa longa', min: 15, rotulo: 'Pausa longa' },
+  foco: { nome: 'Foco', rotulo: 'Sessão de foco' },
+  curta: { nome: 'Pausa curta', rotulo: 'Pausa curta' },
+  longa: { nome: 'Pausa longa', rotulo: 'Pausa longa' },
 }
 const dois = (n) => String(n).padStart(2, '0')
 
 export default function Pomodoro() {
-  const [modo, setModo] = useState('foco')
-  const [segundos, setSegundos] = useState(MODOS.foco.min * 60)
-  const [rodando, setRodando] = useState(false)
-  const sessaoSalva = useRef(false)
-
-  // Contagem baseada no relógio (hora de término), não em "-1 por segundo".
-  // No celular o navegador pausa os timers quando a tela apaga ou a aba fica
-  // em segundo plano; assim o tempo é recalculado certo quando a pessoa volta.
-  useEffect(() => {
-    if (!rodando) return
-    const fim = Date.now() + segundos * 1000
-    const tick = () => {
-      const restante = Math.max(0, Math.ceil((fim - Date.now()) / 1000))
-      setSegundos(restante)
-      if (restante === 0) {
-        setRodando(false)
-        navigator.vibrate?.([200, 100, 200])
-        if (modo === 'foco' && !sessaoSalva.current) {
-          sessaoSalva.current = true
-          const data = new Date()
-          const dataIso = `${data.getFullYear()}-${String(data.getMonth() + 1).padStart(2, '0')}-${String(data.getDate()).padStart(2, '0')}`
-          api.post('/pomodoro', { minutos: MODOS.foco.min, data: dataIso })
-            .catch(() => {})
-        }
-      }
-    }
-    const id = setInterval(tick, 500)
-    document.addEventListener('visibilitychange', tick)
-    return () => {
-      clearInterval(id)
-      document.removeEventListener('visibilitychange', tick)
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [rodando])
+  const { modo, segundos, rodando, setRodando, trocar } = usePomodoro()
 
   // Mantém a tela acesa enquanto o timer roda (só funciona em HTTPS ou localhost)
   useEffect(() => {
@@ -55,17 +22,6 @@ export default function Pomodoro() {
     navigator.wakeLock.request('screen').then((l) => { ativo ? (lock = l) : l.release() }).catch(() => {})
     return () => { ativo = false; lock?.release() }
   }, [rodando])
-
-  function trocar(m) {
-    setModo(m)
-    setRodando(false)
-    sessaoSalva.current = false
-    setSegundos(MODOS[m].min * 60)
-  }
-
-  useEffect(() => {
-    document.title = `${dois(Math.floor(segundos / 60))}:${dois(segundos % 60)} · Pomodev`
-  }, [segundos])
 
   return (
     <main className="page pomo">
