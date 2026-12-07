@@ -2,7 +2,9 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { Send, Lightbulb, Code, GraduationCap, History, ArrowLeft, CalendarDays } from 'lucide-react'
+import ReactMarkdown from 'react-markdown'
 import api from '../api'
+import CodeTerminal from '../components/CodeTerminal'
 
 const MODOS = [
   { id: 'dica', nome: 'Dica', Icone: Lightbulb, desc: 'Uma pista do caminho, sem entregar o código.' },
@@ -17,6 +19,29 @@ const brData = (s) => s.split('-').reverse().join('/')
 const BOAS_VINDAS = {
   de: 'ia',
   texto: 'Oi! Esse é o seu chat de hoje. Eu não entrego o código pronto: escolha Dica, Exemplo ou Sênior e me conta no que você está travado.',
+}
+
+function ConteudoMensagem({ texto }) {
+  return (
+    <ReactMarkdown
+      components={{
+        pre({ children }) {
+          const codigo = Array.isArray(children) ? children.find((item) => item?.props) : children
+          if (!codigo?.props) return <pre>{children}</pre>
+          const linguagem = codigo.props.className?.match(/language-([\w+#.-]+)/)?.[1]?.toLowerCase()
+          const conteudo = String(codigo.props.children).replace(/\n$/, '')
+          return <CodeTerminal language={linguagem}>{conteudo}</CodeTerminal>
+        },
+        code({ className, children }) {
+          return className
+            ? <code className={className}>{children}</code>
+            : <code className="codigo-inline">{children}</code>
+        },
+      }}
+    >
+      {texto}
+    </ReactMarkdown>
+  )
 }
 
 export default function Chat() {
@@ -91,7 +116,11 @@ export default function Chat() {
       )}
 
       <div className="msgs" role="log" aria-live="polite">
-        {msgs.map((m, i) => <div key={i} className={`msg ${m.de}`}>{m.texto}</div>)}
+        {msgs.map((m, i) => (
+          <div key={i} className={`msg ${m.de}`}>
+            {m.de === 'ia' ? <ConteudoMensagem texto={m.texto} /> : m.texto}
+          </div>
+        ))}
         {digitando && <div className="msg ia digitando"><i /><i /><i /></div>}
         <div ref={fim} />
       </div>
