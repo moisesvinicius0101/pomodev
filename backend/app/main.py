@@ -29,6 +29,7 @@ app.add_middleware(
     allow_origin_regex=r"https://pomodev.*\.vercel\.app",
     allow_methods=["*"],
     allow_headers=["*"],
+    expose_headers=["Retry-After"],
 )
 
 MSGS = {
@@ -57,7 +58,15 @@ async def erro_validacao(request: Request, exc: RequestValidationError):
 
 @app.exception_handler(RateLimitExceeded)
 async def erro_limite(request: Request, exc: RateLimitExceeded):
-    return JSONResponse(status_code=429, content={"erro": "Muitas tentativas. Aguarde um pouco."})
+    retry_after = max(1, int(getattr(exc, "retry_after", None) or 900))
+    return JSONResponse(
+        status_code=429,
+        headers={"Retry-After": str(retry_after)},
+        content={
+            "erro": "Muitas tentativas. Aguarde um pouco.",
+            "retry_after": retry_after,
+        },
+    )
 
 
 @app.get("/")
