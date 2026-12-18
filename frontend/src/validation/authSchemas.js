@@ -18,7 +18,7 @@ export const senhaSchema = z
 
 export const loginSchema = z.object({
   email: emailSchema,
-  senha: senhaSchema,
+  senha: z.string().min(1, 'Informe sua senha.').max(72, 'A senha deve ter no máximo 72 caracteres.'),
 })
 
 export const registerSchema = z.object({

@@ -46,12 +46,7 @@ class RegisterIn(BaseModel):
 
 class LoginIn(BaseModel):
     email: EmailStr = Field(pattern=EMAIL_PATTERN)
-    senha: str = Field(min_length=8, max_length=72)
-
-    @field_validator("senha")
-    @classmethod
-    def senha_forte(cls, valor: str) -> str:
-        return validar_senha_forte(valor)
+    senha: str = Field(min_length=1, max_length=72)
 
 
 class UsuarioOut(BaseModel):
