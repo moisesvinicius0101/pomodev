@@ -4,9 +4,10 @@ export const API_URL = (
 ).replace(/\/$/, '')
 
 export class ApiError extends Error {
-  constructor(message, status) {
+  constructor(message, status, retryAfter = null) {
     super(message)
     this.status = status
+    this.retryAfter = retryAfter
   }
 }
 
@@ -37,10 +38,14 @@ async function request(path, { method = 'GET', body, headers = {} } = {}) {
       localStorage.removeItem('token')
       if (window.location.pathname !== '/login') window.location.replace('/login')
     }
+    const retryAfterHeader = response.headers.get('Retry-After')
+    const retryAfter = retryAfterHeader
+      ? Number.parseInt(retryAfterHeader, 10)
+      : (typeof data?.retry_after === 'number' ? data.retry_after : null)
     const message = typeof data === 'object' && data?.erro
       ? data.erro
       : 'Não foi possível conectar ao servidor.'
-    throw new ApiError(message, response.status)
+    throw new ApiError(message, response.status, Number.isFinite(retryAfter) ? retryAfter : null)
   }
 
   return data
