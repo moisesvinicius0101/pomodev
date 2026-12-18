@@ -32,9 +32,9 @@ app.add_middleware(
 )
 
 MSGS = {
-    "senha": "A senha precisa ter de 6 a 72 caracteres.",
+    "senha": "A senha deve ter 8 a 72 caracteres, com maiúscula, minúscula, número e caractere especial.",
     "email": "Informe um e-mail válido.",
-    "nome": "Informe seu nome.",
+    "nome": "Informe um nome válido.",
     "minutos": "Os minutos devem estar entre 1 e 180.",
     "pergunta": "A pergunta deve ter entre 1 e 2000 caracteres.",
     "modo": "Modo inválido. Use dica, exemplo ou senior.",
