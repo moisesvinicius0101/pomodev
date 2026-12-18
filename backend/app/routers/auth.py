@@ -12,7 +12,7 @@ router = APIRouter(prefix="/auth", tags=["auth"])
 
 
 @router.post("/register", response_model=UsuarioOut, status_code=201)
-@limiter.limit("10/minute")
+@limiter.limit("5/minute")
 def register(request: Request, dados: RegisterIn, db: Session = Depends(get_db)):
     email = dados.email.lower().strip()
     if db.scalar(select(User).where(User.email == email)):
@@ -24,7 +24,7 @@ def register(request: Request, dados: RegisterIn, db: Session = Depends(get_db))
 
 
 @router.post("/login", response_model=LoginOut)
-@limiter.limit("10/minute")
+@limiter.limit("15/15 minutes")
 def login(request: Request, dados: LoginIn, db: Session = Depends(get_db)):
     user = db.scalar(select(User).where(User.email == dados.email.lower().strip()))
     if not user or not verificar_senha(dados.senha, user.senha_hash):
