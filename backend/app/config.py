@@ -8,7 +8,7 @@ class Settings(BaseSettings):
     JWT_EXPIRE_DAYS: int = 7
     GROQ_API_KEY: str = ""
     GROQ_MODEL: str = "llama-3.3-70b-versatile"
-    CORS_ORIGIN: str = "http://localhost:5173"  # várias origens: separe por vírgula
+    CORS_ORIGIN: str = "http://localhost:5173"  # várias origens: separar por virgula
 
     @property
     def cors_origins(self) -> list[str]:
