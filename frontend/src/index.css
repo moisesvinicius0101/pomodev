@@ -144,3 +144,7 @@ button,input{font:inherit;color:inherit}
 
 .msg{font-weight:400}
 @media(min-width:768px){.chat{padding-bottom:24px}}
+.ajuste { display: flex; align-items: center; justify-content: center; gap: 16px; margin-top: 16px; }
+.ajuste button { display: grid; place-items: center; width: 36px; height: 36px; border: 0; border-radius: 10px; background: rgba(255, 255, 255, .07); color: inherit; cursor: pointer; }
+.ajuste button:disabled { opacity: .35; cursor: default; }
+.ajuste span { min-width: 64px; text-align: center; }

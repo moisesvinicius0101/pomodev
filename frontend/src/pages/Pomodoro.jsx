@@ -1,8 +1,8 @@
 
 import { useEffect } from 'react'
-import { Play, Pause, RotateCcw } from 'lucide-react'
+import { Play, Pause, RotateCcw, Minus, Plus } from 'lucide-react'
 import Botao from '../components/Botao'
-import { usePomodoro } from '../contexts/PomodoroContext'
+import { usePomodoro, FOCO_MIN, FOCO_MAX } from '../contexts/PomodoroContext'
 
 const MODOS = {
   foco: { nome: 'Foco', rotulo: 'Sessão de foco' },
@@ -12,7 +12,7 @@ const MODOS = {
 const dois = (n) => String(n).padStart(2, '0')
 
 export default function Pomodoro() {
-  const { modo, segundos, rodando, setRodando, trocar } = usePomodoro()
+  const { modo, segundos, rodando, focoMin, podeAjustar, alternar, ajustarFoco, trocar } = usePomodoro()
 
   // Mantém a tela acesa enquanto o timer roda (só funciona em HTTPS ou localhost)
   useEffect(() => {
@@ -34,8 +34,16 @@ export default function Pomodoro() {
       <div className="tempo" aria-live="off">{dois(Math.floor(segundos / 60))}<span>:</span>{dois(segundos % 60)}</div>
       <div className="pill"><i /> {MODOS[modo].rotulo}</div>
 
+      {modo === 'foco' && (
+        <div className="ajuste">
+          <button type="button" onClick={() => ajustarFoco(-1)} disabled={!podeAjustar || focoMin === FOCO_MIN} aria-label="Diminuir 5 minutos"><Minus size={16} /></button>
+          <span>{focoMin} min</span>
+          <button type="button" onClick={() => ajustarFoco(1)} disabled={!podeAjustar || focoMin === FOCO_MAX} aria-label="Aumentar 5 minutos"><Plus size={16} /></button>
+        </div>
+      )}
+
       <div className="ctrl">
-        <Botao icone={rodando ? Pause : Play} onClick={() => setRodando(!rodando)} disabled={segundos === 0}>{rodando ? 'Pausar' : 'Começar'}</Botao>
+        <Botao icone={rodando ? Pause : Play} onClick={alternar} disabled={segundos === 0}>{rodando ? 'Pausar' : 'Começar'}</Botao>
         <Botao variante="sec" icone={RotateCcw} onClick={() => trocar(modo)} aria-label="Reiniciar" />
       </div>
 
