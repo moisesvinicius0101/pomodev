@@ -1,4 +1,5 @@
 
+import { useEffect, useState } from 'react'
 import { useEffect } from 'react'
 import { Play, Pause, RotateCcw, Minus, Plus } from 'lucide-react'
 import Botao from '../components/Botao'
@@ -9,10 +10,26 @@ const MODOS = {
   curta: { nome: 'Pausa curta', rotulo: 'Pausa curta' },
   longa: { nome: 'Pausa longa', rotulo: 'Pausa longa' },
 }
+
+const FRASES = [
+  'O sucesso é a soma de pequenos esforços repetidos dia após dia.',
+  'Um bloco de foco de cada vez.',
+  'Feito é o primeiro passo para ficar bom.',
+  'Todo bug resolvido ensina alguma coisa.',
+  'Comece pequeno, mas comece agora.',
+  'Constância vale mais que pressa.',
+  'Você não precisa saber tudo para dar o próximo passo.',
+  'O código de hoje é o degrau de amanhã.',
+  'Descansar também faz parte do progresso.',
+  'Errar, ler o erro e tentar de novo: isso é programar.',
+]
+
+const sortearFrase = () => FRASES[Math.floor(Math.random() * FRASES.length)]
 const dois = (n) => String(n).padStart(2, '0')
 
 export default function Pomodoro() {
   const { modo, segundos, rodando, focoMin, podeAjustar, alternar, ajustarFoco, trocar } = usePomodoro()
+  const [frase] = useState(sortearFrase)
 
   // Mantém a tela acesa enquanto o timer roda (só funciona em HTTPS ou localhost)
   useEffect(() => {
@@ -47,7 +64,7 @@ export default function Pomodoro() {
         <Botao variante="sec" icone={RotateCcw} onClick={() => trocar(modo)} aria-label="Reiniciar" />
       </div>
 
-      <p className="frase">“O sucesso é a soma de pequenos esforços repetidos dia após dia.”</p>
+      <p className="frase">“{frase}”</p>
     </main>
   )
 }
