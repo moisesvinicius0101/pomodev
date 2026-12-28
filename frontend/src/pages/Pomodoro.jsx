@@ -1,6 +1,5 @@
 
 import { useEffect, useState } from 'react'
-import { useEffect } from 'react'
 import { Play, Pause, RotateCcw, Minus, Plus } from 'lucide-react'
 import Botao from '../components/Botao'
 import { usePomodoro, FOCO_MIN, FOCO_MAX } from '../contexts/PomodoroContext'
